@@ -7,6 +7,7 @@
     "DebugMixin",
     "DebugScreenEntryListMixin",
     "KeyboardMixin",
+    "GpuUtilizationMixin",
     "autof3.DebugOptionMixin",
     "bossbar.BossbarMixin",
     "chunk.ClientChunkManagerMixin",

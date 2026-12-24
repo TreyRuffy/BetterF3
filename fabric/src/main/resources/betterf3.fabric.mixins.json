@@ -1,9 +1,0 @@
-{
-  "required": true,
-  "package": "me.cominixo.betterf3.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "minVersion": "0.8",
-  "client": [
-    "FabricDebugMixin"
-  ]
-}

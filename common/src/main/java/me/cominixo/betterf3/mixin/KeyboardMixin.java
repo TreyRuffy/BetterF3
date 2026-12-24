@@ -6,7 +6,6 @@ import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -44,7 +43,7 @@ public abstract class KeyboardMixin {
                 this.minecraft
                         .options
                         .simulationDistance()
-                        .set(Mth.clamp(
+                        .set(Math.clamp(
                                 (this.minecraft.options.simulationDistance().get() + (event.hasShiftDown() ? -1 : 1)),
                                 5,
                                 32));
@@ -55,7 +54,7 @@ public abstract class KeyboardMixin {
                 this.minecraft
                         .options
                         .renderDistance()
-                        .set(Mth.clamp(
+                        .set(Math.clamp(
                                 (this.minecraft.options.renderDistance().get() + (event.hasShiftDown() ? -1 : 1)),
                                 2,
                                 32));

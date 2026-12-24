@@ -10,6 +10,12 @@ pluginManagement {
 }
 
 include("common")
-include("fabric")
-include("neoforge")
+// Allow targeted development builds with -Pplatforms=fabric, without removing NeoForge from the project.
+def enabledPlatforms = providers.gradleProperty("platforms").get().split(",").collect { it.trim() }
+if (enabledPlatforms.contains("fabric")) {
+    include("fabric")
+}
+if (enabledPlatforms.contains("neoforge")) {
+    include("neoforge")
+}
 rootProject.name = "BetterF3"
