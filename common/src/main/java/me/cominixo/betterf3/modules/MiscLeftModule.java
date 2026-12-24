@@ -35,7 +35,6 @@ public class MiscLeftModule extends BaseModule {
             "Biome:",
             "Local Difficulty:",
             "Chunks[");
-    private int leftSideSize = 0;
 
     /**
      * Instantiates a new Misc left module.
@@ -65,35 +64,20 @@ public class MiscLeftModule extends BaseModule {
     /**
      * Updates the lines.
      *
-     * @param lines the lines
+     * @param immutableLines the input lines
      */
-    public void update(final List<String> lines) {
+    public void update(final List<String> immutableLines) {
+        final List<String> lines = new ArrayList<>(immutableLines);
 
-        // Parse lines to find non-vanilla lines, it's a mess
-        if (!lines.isEmpty() && lines.size() != this.leftSideSize) {
-
-            // copy of list for .remove()
-            final List<String> listCopy = new ArrayList<>(lines);
-
-            for (final String s : listCopy) {
-                if (s.isEmpty()) {
-                    lines.remove(s);
-                }
-                final String[] stringSplit = s.split(" ");
-
-                for (final String vanilla : VANILLA_DEBUG_LEFT) {
-
-                    if (s.startsWith(vanilla) || (stringSplit.length > 1 && stringSplit[1].equals("fps"))) {
-                        lines.remove(s);
-                    }
-                    if (s.contains("tx") && s.contains("rx")) {
-                        // Have to do this to check if it is a vanilla server info line.
-                        lines.remove(s);
-                    }
-                }
+        // Filter legacy vanilla lines without modifying the caller's data.
+        lines.removeIf(line -> {
+            if (line.isEmpty() || (line.contains("tx") && line.contains("rx"))) {
+                return true;
             }
-            this.leftSideSize = lines.size();
-        }
+            final String[] words = line.split(" ");
+            return (words.length > 1 && words[1].equals("fps"))
+                    || VANILLA_DEBUG_LEFT.stream().anyMatch(line::startsWith);
+        });
         ((DebugLineList) this.lines.getFirst()).values(lines);
     }
 }

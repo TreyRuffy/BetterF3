@@ -2,10 +2,12 @@ package me.cominixo.betterf3.modules;
 
 import com.electronwill.nightconfig.core.Config;
 import java.util.Arrays;
+import java.util.regex.Pattern;
 import me.cominixo.betterf3.utils.DebugLine;
 import me.cominixo.betterf3.utils.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugFact;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.TextColor;
 
@@ -13,6 +15,8 @@ import net.minecraft.network.chat.TextColor;
  * The Sound module.
  */
 public class SoundModule extends BaseModule {
+
+    private static final Pattern CHANNEL_COUNTS = Pattern.compile("(\\d+)/(\\d+) static \\+ (\\d+)/(\\d+) streaming");
 
     /**
      * Total color.
@@ -47,16 +51,19 @@ public class SoundModule extends BaseModule {
      */
     public void update(final Minecraft client) {
 
-        final String debugString = client.getSoundManager().getChannelDebugString();
-        final String[] staticHandlerList = debugString
-                .substring(8)
-                .substring(0, debugString.indexOf(" "))
-                .replace(" +", "")
-                .split("/");
-        final String[] streamingHandlerList = debugString
-                .substring(debugString.indexOf("+") + 1)
-                .replace(" ", "")
-                .split("/");
+        final DebugFact fact = new DebugFact();
+        client.getSoundManager().fillChannelDebug(fact);
+        final var counts = CHANNEL_COUNTS.matcher(fact.result().getString());
+        if (!counts.matches()) {
+            lines.get(0).active = false;
+            lines.get(1).active = false;
+            if (client.player != null) {
+                lines.get(2).value(Math.round(client.player.getCurrentMood() * 100.0F) + "%");
+            }
+            return;
+        }
+        final String[] staticHandlerList = {counts.group(1), counts.group(2)};
+        final String[] streamingHandlerList = {counts.group(3), counts.group(4)};
 
         final String playing = I18n.get("text.betterf3.line.playing");
         final String maximum = I18n.get("text.betterf3.line.maximum");

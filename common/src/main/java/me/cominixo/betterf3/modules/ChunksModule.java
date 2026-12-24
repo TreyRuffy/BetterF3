@@ -11,6 +11,7 @@ import java.util.Optional;
 import me.cominixo.betterf3.ducks.ClientChunkManagerAccess;
 import me.cominixo.betterf3.ducks.ClientChunkMapAccess;
 import me.cominixo.betterf3.utils.DebugLine;
+import me.cominixo.betterf3.utils.DebugStatistics;
 import me.cominixo.betterf3.utils.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -113,19 +114,13 @@ public class ChunksModule extends BaseModule {
      */
     public void update(final Minecraft client) {
 
-        final int totalChunks;
-        if (client.levelRenderer.viewArea == null) {
-            totalChunks = 0;
-        } else {
-            totalChunks = client.levelRenderer.viewArea.sections.size();
-        }
-        final int renderedChunks = client.levelExtractor.countRenderedSections();
-
-        final SectionRenderDispatcher chunkBuilder = client.levelRenderer.sectionRenderDispatcher();
-
         if (client.level == null) {
             return;
         }
+        // Both vanilla and replacement renderers (including Sodium) supply this fact.
+        final var sectionCounts = DebugStatistics.sectionCounts(client.levelExtractor::sectionStatistics);
+        final SectionRenderDispatcher chunkBuilder = client.levelRenderer.sectionRenderDispatcher();
+
         final ClientLevel clientLevel = client.level;
         final ClientChunkCache clientChunkManager = clientLevel.getChunkSource();
         final ClientChunkManagerAccess clientChunkManagerMixin = (ClientChunkManagerAccess) clientChunkManager;
@@ -161,8 +156,16 @@ public class ChunksModule extends BaseModule {
         final List<Component> chunkValues = Arrays.asList(
                 Utils.styledText(I18n.get("text.betterf3.line.rendered"), valueColor),
                 Utils.styledText(I18n.get("text.betterf3.line.total"), this.totalColor),
-                Utils.styledText(Integer.toString(renderedChunks), valueColor),
-                Utils.styledText(Integer.toString(totalChunks), this.totalColor));
+                Utils.styledText(
+                        sectionCounts
+                                .map(counts -> Integer.toString(counts.rendered()))
+                                .orElse("N/A"),
+                        valueColor),
+                Utils.styledText(
+                        sectionCounts
+                                .map(counts -> Integer.toString(counts.total()))
+                                .orElse("N/A"),
+                        this.totalColor));
 
         // Chunk Sections
         lines.get(LINE_CHUNK_SECTIONS).value(chunkValues);

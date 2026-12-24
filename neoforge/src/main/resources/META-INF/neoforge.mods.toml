@@ -25,19 +25,16 @@ The creator would like to thank:
 file = "META-INF/accesstransformer.cfg"
 
 [[mixins]]
-config = "betterf3.neoforge.mixins.json"
-
-[[mixins]]
 config = "betterf3.mixins.json"
 
 [[dependencies.betterf3]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[26.3,)"
+versionRange = "[26.4]"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.betterf3]]
 modId = "cloth_config"
-versionRange = "[26.3.0,)"
+versionRange = "[26.4.0,)"
 mandatory = true

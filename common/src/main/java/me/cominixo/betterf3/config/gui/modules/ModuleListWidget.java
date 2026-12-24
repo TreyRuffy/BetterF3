@@ -9,9 +9,9 @@ import me.cominixo.betterf3.modules.FpsModule;
 import me.cominixo.betterf3.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -196,12 +196,7 @@ public class ModuleListWidget extends ObjectSelectionList<ModuleListWidget.Modul
         }
 
         @Override
-        public void extractContent(
-                final GuiGraphicsExtractor context,
-                final int mouseX,
-                final int mouseY,
-                final boolean hovered,
-                final float tickDelta) {
+        public void extractContent(final GuiGraphicsExtractor context, final boolean hovered) {
             final int x = this.getContentX();
             final int y = this.getContentY();
             context.text(this.client.font, this.module.toString(), x + 35, y + 1, 0xffffffff, true);
@@ -232,29 +227,28 @@ public class ModuleListWidget extends ObjectSelectionList<ModuleListWidget.Modul
 
             if (hovered) {
                 context.fill(x, y, x + 32, y + 32, -1601138544);
-                final int v = mouseX - x;
-                final int w = mouseY - y;
+                final int v = context.mouseX() - x;
+                final int w = context.mouseY() - y;
                 final int index = ModuleListWidget.this.children().indexOf(this);
 
                 if (index > 0) {
                     if (v < 16 && w < 16) {
                         context.blitSprite(
-                                RenderPipelines.GUI_TEXTURED,
+                                GuiPipeline.TEXTURED,
                                 Identifier.parse("server_list/move_up_highlighted"),
                                 x,
                                 y,
                                 32,
                                 32);
                     } else {
-                        context.blitSprite(
-                                RenderPipelines.GUI_TEXTURED, Identifier.parse("server_list/move_up"), x, y, 32, 32);
+                        context.blitSprite(GuiPipeline.TEXTURED, Identifier.parse("server_list/move_up"), x, y, 32, 32);
                     }
                 }
 
                 if (index < ModuleListWidget.this.moduleEntries.size() - 1) {
                     if (v < 16 && w > 16) {
                         context.blitSprite(
-                                RenderPipelines.GUI_TEXTURED,
+                                GuiPipeline.TEXTURED,
                                 Identifier.parse("server_list/move_down_highlighted"),
                                 x,
                                 y,
@@ -262,7 +256,7 @@ public class ModuleListWidget extends ObjectSelectionList<ModuleListWidget.Modul
                                 32);
                     } else {
                         context.blitSprite(
-                                RenderPipelines.GUI_TEXTURED, Identifier.parse("server_list/move_down"), x, y, 32, 32);
+                                GuiPipeline.TEXTURED, Identifier.parse("server_list/move_down"), x, y, 32, 32);
                     }
                 }
             }

@@ -21,6 +21,7 @@ import net.minecraft.client.gui.components.debug.DebugEntrySystemSpecs;
  * The System module.
  */
 public class SystemModule extends BaseModule {
+    private static final String GPU_UTILIZATION_LINE = "gpu_utilization";
 
     /**
      * Default enable memory usage color.
@@ -62,7 +63,7 @@ public class SystemModule extends BaseModule {
         lines.add(new DebugLine("cpu"));
         lines.add(new DebugLine("display"));
         lines.add(new DebugLine("gpu"));
-        lines.add(new DebugLine("gpu_utilization"));
+        lines.add(new DebugLine(GPU_UTILIZATION_LINE));
         lines.add(new DebugLine("graphics_api"));
         lines.add(new DebugLine("gpu_driver"));
 
@@ -108,7 +109,7 @@ public class SystemModule extends BaseModule {
 
         final String graphicsApi = gpuDevice.getDeviceInfo().backendName();
         final String gpuDriverVersion = gpuDevice.getDeviceInfo().driverInfo();
-        final String gpuUtilization = gpuUtilization();
+        final String gpuUtilization = gpuUtilization(client.getGpuUtilization());
 
         lines.get(0).value(time);
         lines.get(1).value(javaVersion);
@@ -165,9 +166,31 @@ public class SystemModule extends BaseModule {
         return l;
     }
 
-    private static String gpuUtilization() {
-        final double gpuUtilizationPercentage = Minecraft.getInstance().getGpuUtilization();
-        if (gpuUtilizationPercentage > 0.0) {
+    /**
+     * Checks whether either configured column requests the system GPU measurement.
+     *
+     * @return whether an enabled System module has the GPU utilization line enabled
+     */
+    public static boolean requestsGpuUtilization() {
+        return requestsGpuUtilization(BaseModule.modules) || requestsGpuUtilization(BaseModule.modulesRight);
+    }
+
+    static boolean requestsGpuUtilization(final List<? extends BaseModule> modules) {
+        for (final BaseModule module : modules) {
+            if (!(module instanceof SystemModule) || !module.enabled) {
+                continue;
+            }
+            for (final DebugLine line : module.lines()) {
+                if (line.enabled && GPU_UTILIZATION_LINE.equals(line.id())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    static String gpuUtilization(final double gpuUtilizationPercentage) {
+        if (Double.isFinite(gpuUtilizationPercentage) && gpuUtilizationPercentage > 0.0) {
             return gpuUtilizationPercentage > 100.0
                     ? ChatFormatting.RED + "100%"
                     : Math.round(gpuUtilizationPercentage) + "%";

@@ -64,9 +64,8 @@ public class ModConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(
-            final GuiGraphicsExtractor context, final int mouseX, final int mouseY, final float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(final GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
         context.centeredText(this.font, this.title, this.width / 2, 20, 16777215);
     }
 }
