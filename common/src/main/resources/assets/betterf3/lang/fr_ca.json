@@ -5,7 +5,7 @@
   "format.betterf3.coords": "%s : %s %s %s",
   "format.betterf3.server_tick": "%s à %.0f ms ticks",
   "format.betterf3.no_format": "%s",
-  "format.betterf3.fps": "%s fps / %s fps %s",
+  "format.betterf3.fps": "%s ips / %s ips %s",
   "format.betterf3.chunklight": "Total : %s  Ciel : %s  Bloc : %s",
   "format.betterf3.chunklight_server": "Ciel : %s  Bloc : %s",
   "format.betterf3.rotation": "Yaw : %s  Pitch : %s",
